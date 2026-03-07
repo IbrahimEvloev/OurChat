@@ -19,16 +19,22 @@
     </div>
 
     <!-- Поиск -->
-    <div class="p-2 border-b">
-      <input id="searchInput" type="text" placeholder="Поиск..." class="w-full border rounded-xl px-3 py-2"/>
+    <div class="p-2 border-b flex gap-2">
+      <input id="searchInput" type="text" placeholder="Введите номер..." class="flex-1 border rounded-xl px-3 py-2"/>
+      <button id="searchBtn" class="px-4 py-2 bg-blue-500 text-white rounded-xl hover:bg-blue-600">
+        Найти
+      </button>
     </div>
+
+    <!-- Результат поиска -->
+    <div id="searchResult" class="p-2 text-sm text-blue-600"></div>
 
     <!-- Список чатов -->
     <div id="chatList" class="flex-1 overflow-y-auto"></div>
 
   </div>
 
-  <!-- Modal подтверждения выхода -->
+  <!-- Модал подтверждения выхода -->
   <div id="logoutModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center">
     <div class="bg-white rounded-2xl p-6 w-80 text-center">
       <p class="mb-4">Вы точно хотите выйти из аккаунта?</p>

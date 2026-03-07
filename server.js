@@ -10,7 +10,12 @@ const io = new Server(server);
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
-let users = {};   // { phone: { password, online } }
+// Тестовые пользователи для проверки поиска
+let users = {
+  "+79990001122": { password: "1234", online: false },
+  "+79990001123": { password: "abcd", online: false }
+};
+
 let chats = {};   // { chatId: [ { id, text, from, time } ] }
 
 // Регистрация
@@ -59,6 +64,18 @@ io.on("connection", (socket) => {
   socket.on("disconnect", () => {
     console.log("Пользователь отключился:", socket.id);
   });
+});
+
+// Поиск пользователя
+app.get("/search", (req, res) => {
+  const { phone } = req.query;
+  if (!phone) return res.status(400).json({ error: "Введите номер для поиска" });
+
+  if (!users[phone]) {
+    return res.status(404).json({ error: "Пользователь не найден" });
+  }
+
+  res.json({ phone });
 });
 
 const PORT = 3000;
