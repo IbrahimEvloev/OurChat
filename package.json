@@ -1,12 +1,14 @@
 {
-  "name": "web-messenger",
+  "name": "ourchat",
   "version": "1.0.0",
+  "description": "Простой веб-мессенджер с Node.js и Socket.IO",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
   "dependencies": {
     "express": "^4.18.2",
-    "socket.io": "^4.7.2"
+    "socket.io": "^4.7.2",
+    "cors": "^2.8.5"
   }
 }
