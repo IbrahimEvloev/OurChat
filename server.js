@@ -2,6 +2,7 @@ const express = require("express");
 const http = require("http");
 const { Server } = require("socket.io");
 const path = require("path");
+const sqlite3 = require("sqlite3").verbose();
 
 const app = express();
 const server = http.createServer(app);
@@ -10,42 +11,67 @@ const io = new Server(server);
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
-// Тестовые пользователи для проверки поиска
-let users = {
-  "+79990001122": { password: "1234", online: false },
-  "+79990001123": { password: "abcd", online: false }
-};
+// --- База данных ---
+const db = new sqlite3.Database("./users.db");
 
-let chats = {};   // { chatId: [ { id, text, from, time } ] }
+// Создаем таблицу пользователей, если нет
+db.run(`
+  CREATE TABLE IF NOT EXISTS users (
+    phone TEXT PRIMARY KEY,
+    password TEXT,
+    online INTEGER
+  )
+`);
 
-// Регистрация
+// --- Регистрация ---
 app.post("/register", (req, res) => {
   const { phone, password } = req.body;
   if (!phone || !password) return res.status(400).json({ error: "Заполните все поля" });
-  if (users[phone]) return res.status(400).json({ error: "Пользователь уже существует" });
 
-  users[phone] = { password, online: false };
-  res.json({ success: true });
+  db.get("SELECT * FROM users WHERE phone = ?", [phone], (err, row) => {
+    if (err) return res.status(500).json({ error: "Ошибка сервера" });
+    if (row) return res.status(400).json({ error: "Пользователь уже существует" });
+
+    db.run("INSERT INTO users(phone, password, online) VALUES (?, ?, ?)", [phone, password, 0], err => {
+      if (err) return res.status(500).json({ error: "Ошибка сохранения" });
+      res.json({ success: true });
+    });
+  });
 });
 
-// Вход
+// --- Вход ---
 app.post("/login", (req, res) => {
   const { phone, password } = req.body;
-  if (!users[phone] || users[phone].password !== password)
-    return res.status(400).json({ error: "Неверные данные" });
+  db.get("SELECT * FROM users WHERE phone = ?", [phone], (err, row) => {
+    if (err) return res.status(500).json({ error: "Ошибка сервера" });
+    if (!row || row.password !== password) return res.status(400).json({ error: "Неверные данные" });
 
-  users[phone].online = true;
-  res.json({ success: true });
+    db.run("UPDATE users SET online = 1 WHERE phone = ?", [phone]);
+    res.json({ success: true });
+  });
 });
 
-// Выход
+// --- Выход ---
 app.post("/logout", (req, res) => {
   const { phone } = req.body;
-  if (users[phone]) users[phone].online = false;
+  db.run("UPDATE users SET online = 0 WHERE phone = ?", [phone]);
   res.json({ success: true });
 });
 
-// Socket.IO
+// --- Поиск пользователя ---
+app.get("/search", (req, res) => {
+  const { phone } = req.query;
+  if (!phone) return res.status(400).json({ error: "Введите номер для поиска" });
+
+  db.get("SELECT * FROM users WHERE phone = ?", [phone], (err, row) => {
+    if (err) return res.status(500).json({ error: "Ошибка сервера" });
+    if (!row) return res.status(404).json({ error: "Пользователь не найден" });
+    res.json({ phone: row.phone, online: !!row.online });
+  });
+});
+
+// --- Socket.IO для чата ---
+let chats = {}; // можно позже хранить в базе
 io.on("connection", (socket) => {
   console.log("Пользователь подключился:", socket.id);
 
@@ -66,17 +92,6 @@ io.on("connection", (socket) => {
   });
 });
 
-// Поиск пользователя
-app.get("/search", (req, res) => {
-  const { phone } = req.query;
-  if (!phone) return res.status(400).json({ error: "Введите номер для поиска" });
-
-  if (!users[phone]) {
-    return res.status(404).json({ error: "Пользователь не найден" });
-  }
-
-  res.json({ phone });
-});
-
+// --- Запуск сервера ---
 const PORT = 3000;
 server.listen(PORT, () => console.log(`Сервер запущен на http://localhost:${PORT}`));

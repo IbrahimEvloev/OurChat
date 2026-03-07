@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Чаты</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/socket.io/socket.io.js"></script>
 </head>
 <body class="h-[100dvh] bg-gray-100 flex flex-col items-center">
 
@@ -13,17 +14,13 @@
     <!-- Header -->
     <div class="p-3 font-semibold border-b flex justify-between items-center">
       <span>OurChat</span>
-      <button id="logoutBtn" class="px-3 py-1.5 text-sm rounded-lg bg-red-500 text-white hover:bg-red-600">
-        Выйти
-      </button>
+      <button id="logoutBtn" class="px-3 py-1.5 text-sm rounded-lg bg-red-500 text-white hover:bg-red-600">Выйти</button>
     </div>
 
     <!-- Поиск -->
     <div class="p-2 border-b flex gap-2">
       <input id="searchInput" type="text" placeholder="Введите номер..." class="flex-1 border rounded-xl px-3 py-2"/>
-      <button id="searchBtn" class="px-4 py-2 bg-blue-500 text-white rounded-xl hover:bg-blue-600">
-        Найти
-      </button>
+      <button id="searchBtn" class="px-4 py-2 bg-blue-500 text-white rounded-xl hover:bg-blue-600">Найти</button>
     </div>
 
     <!-- Результат поиска -->
@@ -34,17 +31,6 @@
 
   </div>
 
-  <!-- Модал подтверждения выхода -->
-  <div id="logoutModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center">
-    <div class="bg-white rounded-2xl p-6 w-80 text-center">
-      <p class="mb-4">Вы точно хотите выйти из аккаунта?</p>
-      <div class="flex justify-center gap-4">
-        <button id="confirmLogout" class="px-4 py-2 bg-red-500 text-white rounded-xl hover:bg-red-600">Выйти</button>
-        <button id="cancelLogout" class="px-4 py-2 bg-gray-300 rounded-xl hover:bg-gray-400">Отмена</button>
-      </div>
-    </div>
-  </div>
-
-  <script src="chats.js"></script>
+  <script src="js/chats.js"></script>
 </body>
 </html>
